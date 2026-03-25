@@ -4,202 +4,581 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Drug Repurposing Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #0d1b2a;
+    --blue:   #1b4fff;
+    --teal:   #00c2a8;
+    --amber:  #f5a623;
+    --green:  #1da462;
+    --light:  #f0f4ff;
+    --white:  #ffffff;
+    --gray:   #6b7280;
+    --border: #dde3f5;
+    --mono:   'IBM Plex Mono', monospace;
+    --sans:   'Sora', sans-serif;
+  }
 
   body {
-    font-family: system-ui, sans-serif;
-    background: #f4f6fb;
-    color: #1a1a2e;
+    font-family: var(--sans);
+    background: var(--light);
+    color: var(--navy);
     min-height: 100vh;
   }
 
-  header {
-    background: #1a1a2e;
-    color: #fff;
-    padding: 28px 32px 20px;
+  /* ── HERO ─────────────────────────────────────── */
+  .hero {
+    background: var(--navy);
+    color: var(--white);
+    padding: 56px 40px 48px;
+    position: relative;
+    overflow: hidden;
   }
-  header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
-  header p  { font-size: 0.92rem; opacity: 0.7; }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 360px; height: 360px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(27,79,255,0.25), transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 40px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,194,168,0.18), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: rgba(0,194,168,0.12);
+    border: 1px solid rgba(0,194,168,0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    max-width: 640px;
+  }
+  .hero h1 span { color: var(--teal); }
+  .hero-desc {
+    font-size: 1rem;
+    line-height: 1.7;
+    opacity: 0.78;
+    max-width: 580px;
+    margin-bottom: 32px;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+  .stat-num {
+    font-family: var(--mono);
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--teal);
+  }
+  .stat-label { font-size: 0.78rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.06em; }
 
+  /* ── SECTION WRAPPER ──────────────────────────── */
+  .section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 32px;
+  }
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .num {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--blue);
+    background: rgba(27,79,255,0.08);
+    border: 1px solid rgba(27,79,255,0.2);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .section-sub {
+    font-size: 0.93rem;
+    color: var(--gray);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  /* ── HOW IT WORKS ─────────────────────────────── */
+  .how-bg {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+  .step {
+    background: var(--light);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 20px;
+  }
+  .step-icon {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--blue);
+    background: rgba(27,79,255,0.08);
+    border: 1px solid rgba(27,79,255,0.18);
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+  .step h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+  .step p  { font-size: 0.85rem; color: var(--gray); line-height: 1.55; }
+
+  .arrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 24px 0;
+    padding: 20px;
+    background: var(--light);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    font-size: 0.88rem;
+  }
+  .pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .pill-drug    { background: #e8e4ff; color: #4a2fb5; }
+  .pill-target  { background: #fff3d4; color: #7a4d00; }
+  .pill-disease { background: #d4f5ee; color: #0a5c47; }
+  .pill-new     { background: #ffe4e4; color: #8b1a1a; border: 1.5px dashed #e07070; }
+  .arrow { color: var(--gray); font-size: 1.1rem; }
+
+  /* ── EXAMPLE OUTPUT ───────────────────────────── */
+  .example-bg {
+    background: var(--light);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .example-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    max-width: 520px;
+  }
+  .example-card-header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 14px 20px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    opacity: 0.9;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f56; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #27c93f; }
+  .example-body { padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .ex-row { display: flex; flex-direction: column; gap: 3px; }
+  .ex-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gray);
+  }
+  .ex-value { font-size: 0.95rem; font-weight: 600; color: var(--navy); }
+  .ex-targets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .ex-pill {
+    background: #eef1ff;
+    color: #2a45cc;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: var(--mono);
+  }
+  .ex-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e6f9f0;
+    color: var(--green);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    width: fit-content;
+  }
+  .ex-explanation {
+    background: #f4f7ff;
+    border-left: 3px solid var(--blue);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.85rem;
+    color: #444;
+    line-height: 1.55;
+    font-style: italic;
+  }
+  .example-note {
+    margin-top: 16px;
+    font-size: 0.82rem;
+    color: var(--gray);
+    line-height: 1.55;
+    max-width: 520px;
+  }
+
+  /* ── EXPLORER ─────────────────────────────────── */
+  .explorer-bg { background: var(--white); }
   .controls {
     display: flex;
     flex-wrap: wrap;
     gap: 16px;
     align-items: flex-end;
-    padding: 24px 32px;
-    background: #fff;
-    border-bottom: 1px solid #e0e4ef;
+    padding: 20px 24px;
+    background: var(--light);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 20px;
   }
-
   .control-group { display: flex; flex-direction: column; gap: 6px; }
-  .control-group label { font-size: 0.78rem; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.05em; }
-
+  .control-group label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
   select, input[type="range"] {
     padding: 8px 12px;
-    border: 1.5px solid #d0d5e8;
+    border: 1.5px solid var(--border);
     border-radius: 8px;
-    font-size: 0.95rem;
-    background: #f9faff;
-    color: #1a1a2e;
+    font-size: 0.92rem;
+    font-family: var(--sans);
+    background: var(--white);
+    color: var(--navy);
     cursor: pointer;
     outline: none;
     transition: border-color 0.2s;
   }
-  select:focus { border-color: #4f6ef7; }
-
+  select:focus { border-color: var(--blue); }
   .score-display {
+    font-family: var(--mono);
     font-size: 0.95rem;
-    font-weight: 700;
-    color: #4f6ef7;
-    min-width: 20px;
-    text-align: center;
+    font-weight: 600;
+    color: var(--blue);
+    min-width: 24px;
   }
-
   .range-row { display: flex; align-items: center; gap: 10px; }
 
-  .results {
-    padding: 28px 32px;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 20px;
+  .count-bar {
+    font-size: 0.82rem;
+    color: var(--gray);
+    margin-bottom: 16px;
   }
+  .count-bar span { font-weight: 700; color: var(--blue); }
 
+  .results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+  }
   .empty {
     grid-column: 1 / -1;
     text-align: center;
     padding: 60px 20px;
-    color: #888;
-    font-size: 1rem;
+    color: var(--gray);
+    font-size: 0.95rem;
   }
 
   .card {
-    background: #fff;
+    background: var(--white);
     border-radius: 14px;
-    border: 1.5px solid #e0e4ef;
+    border: 1.5px solid var(--border);
     padding: 20px 22px;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    transition: box-shadow 0.2s, border-color 0.2s;
+    transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
   }
   .card:hover {
-    box-shadow: 0 6px 24px rgba(79,110,247,0.10);
-    border-color: #b0bcf7;
+    box-shadow: 0 8px 28px rgba(27,79,255,0.10);
+    border-color: #a0b4f7;
+    transform: translateY(-2px);
   }
-
   .card-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 10px;
   }
-
-  .drug-name {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #1a1a2e;
-  }
-
+  .drug-name { font-size: 1.05rem; font-weight: 700; color: var(--navy); }
   .score-badge {
-    background: #eef1ff;
-    color: #4f6ef7;
-    font-size: 0.8rem;
-    font-weight: 700;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
     padding: 4px 10px;
     border-radius: 20px;
     white-space: nowrap;
     flex-shrink: 0;
+    background: #eef1ff;
+    color: var(--blue);
   }
-  .score-badge.high { background: #e6f9f0; color: #1da462; }
-  .score-badge.med  { background: #fff6e5; color: #c47d00; }
+  .score-badge.high { background: #e6f9f0; color: var(--green); }
+  .score-badge.med  { background: #fff6e5; color: #b06d00; }
 
-  .row {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
+  .row { display: flex; flex-direction: column; gap: 2px; }
   .row-label {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #888;
+    letter-spacing: 0.07em;
+    color: var(--gray);
   }
-  .row-value { font-size: 0.95rem; color: #1a1a2e; }
-
-  .targets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 2px;
-  }
+  .row-value { font-size: 0.92rem; color: var(--navy); }
+  .targets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .target-pill {
-    background: #f0f3ff;
-    color: #3a56cc;
-    font-size: 0.78rem;
+    background: #eef1ff;
+    color: #2a45cc;
+    font-size: 0.75rem;
     font-weight: 600;
     padding: 3px 10px;
     border-radius: 20px;
+    font-family: var(--mono);
   }
-
   .explanation {
-    background: #f8f9ff;
-    border-left: 3px solid #4f6ef7;
+    background: #f4f7ff;
+    border-left: 3px solid var(--blue);
     padding: 10px 14px;
     border-radius: 0 8px 8px 0;
-    font-size: 0.88rem;
+    font-size: 0.85rem;
     color: #444;
-    line-height: 1.5;
+    line-height: 1.55;
   }
 
-  .count-bar {
+  /* ── FOOTER ───────────────────────────────────── */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 28px 32px;
     font-size: 0.82rem;
-    color: #888;
-    padding: 0 32px 16px;
+    line-height: 1.6;
   }
-  .count-bar span { font-weight: 700; color: #4f6ef7; }
+  footer strong { color: rgba(255,255,255,0.85); }
+
+  @media (max-width: 600px) {
+    .hero { padding: 40px 24px 36px; }
+    .section { padding: 36px 20px; }
+    .hero-stats { gap: 20px; }
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Drug Repurposing Explorer</h1>
-  <p>Discover potential new uses for existing drugs based on shared biological targets.</p>
-</header>
-
-<div class="controls">
-  <div class="control-group">
-    <label>Filter by drug</label>
-    <select id="drugFilter">
-      <option value="all">All drugs</option>
-    </select>
-  </div>
-
-  <div class="control-group">
-    <label>Filter by disease</label>
-    <select id="diseaseFilter">
-      <option value="all">All diseases</option>
-    </select>
-  </div>
-
-  <div class="control-group">
-    <label>Minimum score</label>
-    <div class="range-row">
-      <input type="range" id="scoreFilter" min="1" max="3" value="1" step="1">
-      <span class="score-display" id="scoreLabel">1+</span>
+<!-- ── HERO ───────────────────────────────────────── -->
+<div class="hero">
+  <div class="hero-tag">Inspired by EveryCure</div>
+  <h1>Drug Repurposing <span>Explorer</span></h1>
+  <p class="hero-desc">
+    Could a diabetes drug help treat cancer? Could a cholesterol drug slow Alzheimer's?
+    This tool uses biological targets to find surprising new uses for existing drugs —
+    the same idea behind real-world drug repurposing research.
+  </p>
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num" id="statDrugs">6</span>
+      <span class="stat-label">Drugs</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num" id="statTargets">12</span>
+      <span class="stat-label">Biological targets</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num" id="statMatches">—</span>
+      <span class="stat-label">Repurposing candidates</span>
     </div>
   </div>
 </div>
 
-<div class="count-bar" id="countBar"></div>
-<div class="results" id="results"></div>
+<!-- ── HOW IT WORKS ───────────────────────────────── -->
+<div class="how-bg">
+  <div class="section">
+    <div class="section-title"><span class="num">01</span> How it works</div>
+    <p class="section-sub">
+      Every drug works by interacting with a biological target — a protein or enzyme in the body.
+      If two diseases share the same biological target, a drug that treats one might also help with the other.
+      Here is the three-step logic this system uses:
+    </p>
+
+    <div class="steps">
+      <div class="step">
+        <span class="step-icon">Step 1</span>
+        <h3>Look up the drug's targets</h3>
+        <p>Each drug in our database is linked to the biological targets it affects — for example, Metformin affects AMPK and mTOR.</p>
+      </div>
+      <div class="step">
+        <span class="step-icon">Step 2</span>
+        <h3>Find diseases linked to those targets</h3>
+        <p>We then check which diseases are connected to those same biological targets. The same target can appear in many diseases.</p>
+      </div>
+      <div class="step">
+        <span class="step-icon">Step 3</span>
+        <h3>Score the match</h3>
+        <p>The more shared targets a drug and disease have in common, the higher the score — and the stronger the repurposing signal.</p>
+      </div>
+    </div>
+
+    <div class="arrow-row">
+      <span class="pill pill-drug">Metformin</span>
+      <span class="arrow">&#8594;</span>
+      <span>affects</span>
+      <span class="arrow">&#8594;</span>
+      <span class="pill pill-target">AMPK &amp; mTOR</span>
+      <span class="arrow">&#8594;</span>
+      <span>also linked to</span>
+      <span class="arrow">&#8594;</span>
+      <span class="pill pill-new">Cancer?</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── EXAMPLE OUTPUT ─────────────────────────────── -->
+<div class="example-bg">
+  <div class="section">
+    <div class="section-title"><span class="num">02</span> Example output</div>
+    <p class="section-sub">
+      Here is what a single repurposing match looks like. Each card shows the drug,
+      what it already treats, the new disease it might help with, and why.
+    </p>
+
+    <div class="example-card">
+      <div class="example-card-header">
+        <span class="dot dot-r"></span>
+        <span class="dot dot-y"></span>
+        <span class="dot dot-g"></span>
+        &nbsp; Example match card
+      </div>
+      <div class="example-body">
+        <div class="ex-row">
+          <span class="ex-label">Drug</span>
+          <span class="ex-value">Metformin</span>
+        </div>
+        <div class="ex-row">
+          <span class="ex-label">Currently treats</span>
+          <span class="ex-value">Type 2 Diabetes</span>
+        </div>
+        <div class="ex-row">
+          <span class="ex-label">May be repurposed for</span>
+          <span class="ex-value">Cancer</span>
+        </div>
+        <div class="ex-row">
+          <span class="ex-label">Shared biological targets</span>
+          <div class="ex-targets">
+            <span class="ex-pill">AMPK</span>
+            <span class="ex-pill">mTOR</span>
+          </div>
+        </div>
+        <div class="ex-row">
+          <span class="ex-label">Score</span>
+          <span class="ex-score">&#10003; Score: 2 &nbsp;(2 shared targets)</span>
+        </div>
+        <div class="ex-explanation">
+          Metformin may help treat Cancer because both are connected to AMPK and mTOR.
+        </div>
+      </div>
+    </div>
+
+    <p class="example-note">
+      A score of 2 means two separate biological pathways connect this drug to the new disease —
+      a much stronger signal than a score of 1. In real research, scientists would then investigate
+      these candidates further in the lab.
+    </p>
+  </div>
+</div>
+
+<!-- ── EXPLORER ───────────────────────────────────── -->
+<div class="explorer-bg">
+  <div class="section">
+    <div class="section-title"><span class="num">03</span> Explore the candidates</div>
+    <p class="section-sub">
+      Use the filters below to explore all the repurposing candidates our system has found.
+      Try filtering by a specific drug or raising the minimum score to see only the strongest matches.
+    </p>
+
+    <div class="controls">
+      <div class="control-group">
+        <label>Filter by drug</label>
+        <select id="drugFilter">
+          <option value="all">All drugs</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Filter by disease</label>
+        <select id="diseaseFilter">
+          <option value="all">All diseases</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Minimum score</label>
+        <div class="range-row">
+          <input type="range" id="scoreFilter" min="1" max="3" value="1" step="1">
+          <span class="score-display" id="scoreLabel">1+</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="count-bar" id="countBar"></div>
+    <div class="results" id="results"></div>
+  </div>
+</div>
+
+<!-- ── FOOTER ─────────────────────────────────────── -->
+<footer>
+  <strong>Drug Repurposing Explorer</strong> &mdash; a beginner-friendly demo inspired by
+  <strong>EveryCure</strong>.<br>
+  This is a teaching tool only. All data is simplified for learning purposes and should not
+  be used for medical decisions.
+</footer>
 
 <script>
-// ============================================================
-// DATA  (same dictionaries as the Python version)
-// ============================================================
-
+// ── DATA ──────────────────────────────────────────────────────
 const drugTargets = {
   "Metformin":    ["AMPK", "mTOR", "Complex_I"],
   "Aspirin":      ["COX1", "COX2", "NF-kB"],
@@ -208,7 +587,6 @@ const drugTargets = {
   "Celecoxib":    ["COX2", "VEGF"],
   "Atorvastatin": ["HMG-CoA", "NF-kB", "VEGF"],
 };
-
 const drugApproved = {
   "Metformin":    "Type 2 Diabetes",
   "Aspirin":      "Pain & Inflammation",
@@ -217,7 +595,6 @@ const drugApproved = {
   "Celecoxib":    "Arthritis",
   "Atorvastatin": "High Cholesterol",
 };
-
 const targetDiseaseLinks = {
   "AMPK":      ["Type 2 Diabetes", "Obesity", "Cancer", "Aging"],
   "mTOR":      ["Cancer", "Aging", "Organ Transplant Rejection", "Type 2 Diabetes"],
@@ -233,10 +610,7 @@ const targetDiseaseLinks = {
   "HMG-CoA":   ["High Cholesterol", "Heart Disease", "Stroke"],
 };
 
-// ============================================================
-// LOGIC  (same matching logic, now in JavaScript)
-// ============================================================
-
+// ── LOGIC ─────────────────────────────────────────────────────
 function findCandidates() {
   const results = [];
   for (const [drug, targets] of Object.entries(drugTargets)) {
@@ -263,13 +637,12 @@ function makeExplanation(drug, disease, targets) {
   return `${drug} may help treat ${disease} because both are connected to ${t}.`;
 }
 
-// ============================================================
-// UI
-// ============================================================
-
+// ── UI SETUP ──────────────────────────────────────────────────
 const allResults = findCandidates();
 
-// Populate filter dropdowns
+// Update hero stat
+document.getElementById("statMatches").textContent = allResults.length;
+
 const drugSet    = [...new Set(allResults.map(r => r.drug))].sort();
 const diseaseSet = [...new Set(allResults.map(r => r.disease))].sort();
 
@@ -312,7 +685,7 @@ function render() {
   countBar.innerHTML = `Showing <span>${filtered.length}</span> match${filtered.length !== 1 ? "es" : ""}`;
 
   if (filtered.length === 0) {
-    resultsDiv.innerHTML = `<div class="empty">No matches found for the current filters.</div>`;
+    resultsDiv.innerHTML = `<div class="empty">No matches found for the current filters. Try adjusting them above.</div>`;
     return;
   }
 
@@ -322,24 +695,20 @@ function render() {
         <div class="drug-name">${r.drug}</div>
         <div class="${scoreBadgeClass(r.score)}">Score: ${r.score}</div>
       </div>
-
       <div class="row">
         <div class="row-label">Currently treats</div>
         <div class="row-value">${r.approved}</div>
       </div>
-
       <div class="row">
         <div class="row-label">May be repurposed for</div>
         <div class="row-value">${r.disease}</div>
       </div>
-
       <div class="row">
         <div class="row-label">Shared biological target(s)</div>
         <div class="targets">
           ${r.sharedTargets.map(t => `<span class="target-pill">${t}</span>`).join("")}
         </div>
       </div>
-
       <div class="explanation">${makeExplanation(r.drug, r.disease, r.sharedTargets)}</div>
     </div>
   `).join("");
