@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drug Repurposing Explorer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, sans-serif;
+    background: #f4f6fb;
+    color: #1a1a2e;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #1a1a2e;
+    color: #fff;
+    padding: 28px 32px 20px;
+  }
+  header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+  header p  { font-size: 0.92rem; opacity: 0.7; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+    padding: 24px 32px;
+    background: #fff;
+    border-bottom: 1px solid #e0e4ef;
+  }
+
+  .control-group { display: flex; flex-direction: column; gap: 6px; }
+  .control-group label { font-size: 0.78rem; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  select, input[type="range"] {
+    padding: 8px 12px;
+    border: 1.5px solid #d0d5e8;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: #f9faff;
+    color: #1a1a2e;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  select:focus { border-color: #4f6ef7; }
+
+  .score-display {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #4f6ef7;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .range-row { display: flex; align-items: center; gap: 10px; }
+
+  .results {
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: #888;
+    font-size: 1rem;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1.5px solid #e0e4ef;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .card:hover {
+    box-shadow: 0 6px 24px rgba(79,110,247,0.10);
+    border-color: #b0bcf7;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .drug-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1a1a2e;
+  }
+
+  .score-badge {
+    background: #eef1ff;
+    color: #4f6ef7;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .score-badge.high { background: #e6f9f0; color: #1da462; }
+  .score-badge.med  { background: #fff6e5; color: #c47d00; }
+
+  .row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .row-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #888;
+  }
+  .row-value { font-size: 0.95rem; color: #1a1a2e; }
+
+  .targets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .target-pill {
+    background: #f0f3ff;
+    color: #3a56cc;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .explanation {
+    background: #f8f9ff;
+    border-left: 3px solid #4f6ef7;
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.88rem;
+    color: #444;
+    line-height: 1.5;
+  }
+
+  .count-bar {
+    font-size: 0.82rem;
+    color: #888;
+    padding: 0 32px 16px;
+  }
+  .count-bar span { font-weight: 700; color: #4f6ef7; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Drug Repurposing Explorer</h1>
+  <p>Discover potential new uses for existing drugs based on shared biological targets.</p>
+</header>
+
+<div class="controls">
+  <div class="control-group">
+    <label>Filter by drug</label>
+    <select id="drugFilter">
+      <option value="all">All drugs</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>Filter by disease</label>
+    <select id="diseaseFilter">
+      <option value="all">All diseases</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>Minimum score</label>
+    <div class="range-row">
+      <input type="range" id="scoreFilter" min="1" max="3" value="1" step="1">
+      <span class="score-display" id="scoreLabel">1+</span>
+    </div>
+  </div>
+</div>
+
+<div class="count-bar" id="countBar"></div>
+<div class="results" id="results"></div>
+
+<script>
+// ============================================================
+// DATA  (same dictionaries as the Python version)
+// ============================================================
+
+const drugTargets = {
+  "Metformin":    ["AMPK", "mTOR", "Complex_I"],
+  "Aspirin":      ["COX1", "COX2", "NF-kB"],
+  "Imatinib":     ["BCR-ABL", "PDGFR", "KIT"],
+  "Rapamycin":    ["mTOR", "FKBP12"],
+  "Celecoxib":    ["COX2", "VEGF"],
+  "Atorvastatin": ["HMG-CoA", "NF-kB", "VEGF"],
+};
+
+const drugApproved = {
+  "Metformin":    "Type 2 Diabetes",
+  "Aspirin":      "Pain & Inflammation",
+  "Imatinib":     "Chronic Myeloid Leukemia",
+  "Rapamycin":    "Organ Transplant Rejection",
+  "Celecoxib":    "Arthritis",
+  "Atorvastatin": "High Cholesterol",
+};
+
+const targetDiseaseLinks = {
+  "AMPK":      ["Type 2 Diabetes", "Obesity", "Cancer", "Aging"],
+  "mTOR":      ["Cancer", "Aging", "Organ Transplant Rejection", "Type 2 Diabetes"],
+  "Complex_I": ["Parkinson's Disease", "Type 2 Diabetes"],
+  "COX1":      ["Heart Disease", "Pain & Inflammation"],
+  "COX2":      ["Arthritis", "Cancer", "Pain & Inflammation"],
+  "NF-kB":     ["Cancer", "Alzheimer's Disease", "Inflammation"],
+  "BCR-ABL":   ["Chronic Myeloid Leukemia"],
+  "PDGFR":     ["Gastrointestinal Tumors", "Lung Fibrosis"],
+  "KIT":       ["Gastrointestinal Tumors", "Melanoma"],
+  "FKBP12":    ["Organ Transplant Rejection", "Cardiac Hypertrophy"],
+  "VEGF":      ["Cancer", "Macular Degeneration"],
+  "HMG-CoA":   ["High Cholesterol", "Heart Disease", "Stroke"],
+};
+
+// ============================================================
+// LOGIC  (same matching logic, now in JavaScript)
+// ============================================================
+
+function findCandidates() {
+  const results = [];
+  for (const [drug, targets] of Object.entries(drugTargets)) {
+    const approved = drugApproved[drug];
+    const matches  = {};
+    for (const target of targets) {
+      for (const disease of (targetDiseaseLinks[target] || [])) {
+        if (disease === approved) continue;
+        if (!matches[disease]) matches[disease] = [];
+        matches[disease].push(target);
+      }
+    }
+    for (const [disease, sharedTargets] of Object.entries(matches)) {
+      results.push({ drug, approved, disease, sharedTargets, score: sharedTargets.length });
+    }
+  }
+  return results.sort((a, b) => b.score - a.score);
+}
+
+function makeExplanation(drug, disease, targets) {
+  const t = targets.length === 1
+    ? targets[0]
+    : targets.slice(0, -1).join(", ") + " and " + targets[targets.length - 1];
+  return `${drug} may help treat ${disease} because both are connected to ${t}.`;
+}
+
+// ============================================================
+// UI
+// ============================================================
+
+const allResults = findCandidates();
+
+// Populate filter dropdowns
+const drugSet    = [...new Set(allResults.map(r => r.drug))].sort();
+const diseaseSet = [...new Set(allResults.map(r => r.disease))].sort();
+
+const drugFilter    = document.getElementById("drugFilter");
+const diseaseFilter = document.getElementById("diseaseFilter");
+const scoreFilter   = document.getElementById("scoreFilter");
+const scoreLabel    = document.getElementById("scoreLabel");
+const resultsDiv    = document.getElementById("results");
+const countBar      = document.getElementById("countBar");
+
+drugSet.forEach(d => {
+  const o = document.createElement("option");
+  o.value = d; o.textContent = d;
+  drugFilter.appendChild(o);
+});
+diseaseSet.forEach(d => {
+  const o = document.createElement("option");
+  o.value = d; o.textContent = d;
+  diseaseFilter.appendChild(o);
+});
+
+function scoreBadgeClass(score) {
+  if (score >= 3) return "score-badge high";
+  if (score === 2) return "score-badge med";
+  return "score-badge";
+}
+
+function render() {
+  const selDrug    = drugFilter.value;
+  const selDisease = diseaseFilter.value;
+  const minScore   = parseInt(scoreFilter.value);
+  scoreLabel.textContent = minScore + "+";
+
+  const filtered = allResults.filter(r =>
+    (selDrug    === "all" || r.drug    === selDrug) &&
+    (selDisease === "all" || r.disease === selDisease) &&
+    r.score >= minScore
+  );
+
+  countBar.innerHTML = `Showing <span>${filtered.length}</span> match${filtered.length !== 1 ? "es" : ""}`;
+
+  if (filtered.length === 0) {
+    resultsDiv.innerHTML = `<div class="empty">No matches found for the current filters.</div>`;
+    return;
+  }
+
+  resultsDiv.innerHTML = filtered.map(r => `
+    <div class="card">
+      <div class="card-header">
+        <div class="drug-name">${r.drug}</div>
+        <div class="${scoreBadgeClass(r.score)}">Score: ${r.score}</div>
+      </div>
+
+      <div class="row">
+        <div class="row-label">Currently treats</div>
+        <div class="row-value">${r.approved}</div>
+      </div>
+
+      <div class="row">
+        <div class="row-label">May be repurposed for</div>
+        <div class="row-value">${r.disease}</div>
+      </div>
+
+      <div class="row">
+        <div class="row-label">Shared biological target(s)</div>
+        <div class="targets">
+          ${r.sharedTargets.map(t => `<span class="target-pill">${t}</span>`).join("")}
+        </div>
+      </div>
+
+      <div class="explanation">${makeExplanation(r.drug, r.disease, r.sharedTargets)}</div>
+    </div>
+  `).join("");
+}
+
+drugFilter.addEventListener("change", render);
+diseaseFilter.addEventListener("change", render);
+scoreFilter.addEventListener("input", render);
+
+render();
+</script>
+</body>
+</html>
